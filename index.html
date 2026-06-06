@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI FAQ Chatbot - CodeAlpha</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            width: 700px;
+            max-width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f7f7f7;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            word-wrap: break-word;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            gap: 10px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .chat-input-area input:focus {
+            border-color: #764ba2;
+        }
+
+        .chat-input-area button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .chat-input-area button:hover {
+            transform: scale(1.05);
+        }
+
+        .chat-input-area button:active {
+            transform: scale(0.95);
+        }
+
+        .suggestions {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .suggestions p {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .suggestion-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .suggestion-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .suggestion-btn:hover {
+            background: #764ba2;
+            color: white;
+            border-color: #764ba2;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #764ba2;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h2>🤖 FAQ Chatbot</h2>
+            <p>Your AI assistant for coding & tech questions</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                <div class="message-content">
+                    👋 Hello! I'm your FAQ chatbot.<br>
+                    Ask me anything about:<br>
+                    • Python & Programming<br>
+                    • Web Development<br>
+                    • AI & Machine Learning<br>
+                    • Getting a tech job<br><br>
+                    <strong>Try asking:</strong> "What is Python?" or "How to learn coding?"
+                </div>
+            </div>
+        </div>
+        
+        <div class="suggestions">
+            <p>💡 Suggested questions:</p>
+            <div class="suggestion-buttons">
+                <button class="suggestion-btn" onclick="askSuggestion('What is Python?')">What is Python?</button>
+                <button class="suggestion-btn" onclick="askSuggestion('How to learn coding?')">How to learn coding?</button>
+                <button class="suggestion-btn" onclick="askSuggestion('What is AI?')">What is AI?</button>
+                <button class="suggestion-btn" onclick="askSuggestion('What is JavaScript?')">What is JavaScript?</button>
+                <button class="suggestion-btn" onclick="askSuggestion('How to get a tech job?')">How to get a tech job?</button>
+            </div>
+        </div>
+        
+        <div class="chat-input-area">
+            <input type="text" id="userInput" placeholder="Type your question here..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()">Send 📤</button>
+        </div>
+    </div>
+
+    <script>
+        // FAQ Database - questions and answers
+        const faqs = [
+            {
+                keywords: ["python", "what is python", "python language", "python programming"],
+                answer: "🐍 Python is a popular, easy-to-learn programming language used for web development, data science, AI, automation, and more! It's great for beginners."
+            },
+            {
+                keywords: ["learn coding", "how to learn coding", "start coding", "coding for beginners"],
+                answer: "📚 Start with HTML/CSS (websites), then JavaScript (interactivity), then Python. Use free resources: freeCodeCamp, Codecademy, YouTube (search 'coding tutorials'). Practice daily!"
+            },
+            {
+                keywords: ["what is ai", "artificial intelligence", "ai definition", "what is artificial intelligence"],
+                answer: "🧠 AI (Artificial Intelligence) is when machines mimic human intelligence - learning, problem-solving, and decision-making. Examples: ChatGPT, self-driving cars, recommendation systems."
+            },
+            {
+                keywords: ["machine learning", "what is ml", "ml definition", "machine learning explained"],
+                answer: "📊 Machine Learning is a subset of AI where computers learn from data without being explicitly programmed. Example: spam filters learn from examples of spam emails."
+            },
+            {
+                keywords: ["javascript", "what is javascript", "js language", "javascript used for"],
+                answer: "💛 JavaScript is the programming language of the web. It makes websites interactive - buttons, forms, animations, games. Every modern website uses JavaScript!"
+            },
+            {
+                keywords: ["react", "what is react", "react js", "react framework"],
+                answer: "⚛️ React is a JavaScript library for building user interfaces, created by Facebook. It helps make complex web apps faster and easier to build."
+            },
+            {
+                keywords: ["web development", "become web developer", "web dev", "how to start web development"],
+                answer: "🌐 To become a web developer: 1) Learn HTML/CSS (2 weeks) 2) Learn JavaScript (1-2 months) 3) Learn React or Vue (1 month) 4) Build projects & create portfolio!"
+            },
+            {
+                keywords: ["github", "what is github", "git and github", "github used for"],
+                answer: "🐙 GitHub is a platform where developers store, share, and collaborate on code. It's like Google Docs for code. Essential for teamwork and showing your projects to employers."
+            },
+            {
+                keywords: ["api", "what is api", "api explained", "application programming interface"],
+                answer: "🔌 API (Application Programming Interface) allows different apps to talk to each other. Example: When you book a flight online, the website uses an API to check airline availability."
+            },
+            {
+                keywords: ["tech job", "get tech job", "software job", "how to get hired", "coding interview"],
+                answer: "💼 To get a tech job: 1) Build 3-5 solid projects 2) Put code on GitHub 3) Create LinkedIn profile 4) Practice coding problems (LeetCode) 5) Apply to 10+ jobs daily. Don't give up!"
+            },
+            {
+                keywords: ["html", "what is html", "html css", "html tags"],
+                answer: "🏗️ HTML (HyperText Markup Language) is the skeleton of every website. It structures content like headings, paragraphs, images, and links."
+            },
+            {
+                keywords: ["css", "what is css", "styling", "css framework"],
+                answer: "🎨 CSS (Cascading Style Sheets) makes websites beautiful - colors, fonts, layouts, animations. It's what turns a plain HTML page into a professional design."
+            },
+            {
+                keywords: ["database", "sql", "what is database", "mysql", "mongodb"],
+                answer: "🗄️ A database stores your app's data (users, posts, products). SQL (MySQL, PostgreSQL) is for structured data. NoSQL (MongoDB) is for flexible data."
+            },
+            {
+                keywords: ["frontend", "front end", "frontend developer"],
+                answer: "🖥️ Frontend developers build what users see and interact with - websites, apps, buttons, forms. They use HTML, CSS, JavaScript, React."
+            },
+            {
+                keywords: ["backend", "back end", "backend developer"],
+                answer: "⚙️ Backend developers build the server, database, and logic behind the scenes. They use Python, Java, Node.js, PHP, and work with APIs and databases."
+            }
+        ];
+
+        // Function to find best answer for user's question
+        function getAnswer(question) {
+            const userQuestion = question.toLowerCase().trim();
+            
+            // Check each FAQ for keyword matches
+            let bestMatch = null;
+            let highestMatches = 0;
+            
+            for (let faq of faqs) {
+                let matchCount = 0;
+                for (let keyword of faq.keywords) {
+                    if (userQuestion.includes(keyword.toLowerCase())) {
+                        matchCount++;
+                    }
+                }
+                
+                if (matchCount > highestMatches) {
+                    highestMatches = matchCount;
+                    bestMatch = faq;
+                }
+            }
+            
+            // Return answer if good match found
+            if (bestMatch && highestMatches > 0) {
+                return bestMatch.answer;
+            } else {
+                return "🤔 I'm not sure about that. Try asking about: Python, JavaScript, web development, AI, GitHub, APIs, or getting a tech job! Or rephrase your question.";
+            }
+        }
+
+        // Add message to chat window
+        function addMessage(text, isUser) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerText = text;
+            
+            messageDiv.appendChild(contentDiv);
+            messagesDiv.appendChild(messageDiv);
+            
+            // Auto-scroll to bottom
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTyping() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot-message';
+            typingDiv.id = 'typingIndicator';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerText = '🤖 Bot is typing...';
+            
+            typingDiv.appendChild(contentDiv);
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function removeTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) {
+                typing.remove();
+            }
+        }
+
+        // Send message function
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const question = input.value.trim();
+            
+            if (question === "") return;
+            
+            // Add user message
+            addMessage(question, true);
+            
+            // Clear input
+            input.value = "";
+            
+            // Show typing indicator
+            showTyping();
+            
+            // Simulate thinking time (more realistic)
+            setTimeout(() => {
+                removeTyping();
+                const answer = getAnswer(question);
+                addMessage(answer, false);
+            }, 500);
+        }
+
+        // Suggestion button helper
+        function askSuggestion(question) {
+            document.getElementById('userInput').value = question;
+            sendMessage();
+        }
+
+        // Allow Enter key to send
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
